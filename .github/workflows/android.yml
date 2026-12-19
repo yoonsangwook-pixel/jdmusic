@@ -20,7 +20,7 @@ jobs:
           mkdir -p classes dex
           javac -source 8 -target 8 -classpath "$J" -d classes MainActivity.java
           "$B/d8" --lib "$J" --output dex $(find classes -name '*.class')
-          "$B/aapt" package -f -M AndroidManifest.xml -I "$J" -F unsigned.apk
+          "$B/aapt" package -f -S res -M AndroidManifest.xml -I "$J" -F unsigned.apk
           zip -j unsigned.apk dex/classes.dex
           "$B/zipalign" -f 4 unsigned.apk aligned.apk
           keytool -genkeypair -keystore build.jks -storepass android -keypass android -alias jd -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=JD Music"
