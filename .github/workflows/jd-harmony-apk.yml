@@ -15,6 +15,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Generate Korean launcher icon
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk python3-pil
+          /usr/bin/python3 - <<'PY'
+          from PIL import Image, ImageDraw, ImageFont
+          from pathlib import Path
+          im=Image.new('RGB',(512,512),'white')
+          d=ImageDraw.Draw(im)
+          font='/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
+          bold='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
+          for s,y,size,face,color in [('제이디실용음악학원',160,34,font,'#171717'),('화성학',256,96,bold,'#171717'),('청주가경점',352,34,font,'#666666')]:
+              d.text((256,y),s,font=ImageFont.truetype(face,size,index=1),fill=color,anchor='mm')
+          p=Path('android-lab/app/src/main/res/drawable-nodpi')
+          p.mkdir(parents=True,exist_ok=True)
+          im.save(p/'jd_harmony_icon.png')
+          Path('android-lab/app/src/main/res/drawable/jd_harmony_icon.xml').unlink(missing_ok=True)
+          PY
       - run: gradle -p android-lab assembleDebug
       - uses: actions/upload-artifact@v4
         with:
